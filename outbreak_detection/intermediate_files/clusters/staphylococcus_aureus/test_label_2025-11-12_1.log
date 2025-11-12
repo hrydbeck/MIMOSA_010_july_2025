@@ -1,0 +1,25 @@
+
+******************** running reportree.py ********************
+
+version 2.6.0 last updated on 2025-10-22
+
+/app/ReporTree/reportree.py -m /data/profiles/staphylococcus_aureus/metadata.tsv.test_label_2025-11-12_1 -a /data/profiles/staphylococcus_aureus/cgmlst.profile.test_label_2025-11-12_1 --columns_summary_report Region,n_Region -out /data/clusters/staphylococcus_aureus/test_label_2025-11-12_1 --analysis grapetree --method MSTreeV2 -thr 10
+start: 2025-11-12 15:21:25.723032
+
+Profiles file provided -> will run partitioning_grapetree.py:
+
+
+-------------------- partitioning_grapetree.py --------------------
+
+version 1.6.0 last updated on 2025-10-21 
+
+/app/ReporTree/scripts/partitioning_grapetree.py -a /data/profiles/staphylococcus_aureus/cgmlst.profile.test_label_2025-11-12_1 -o /data/clusters/staphylococcus_aureus/test_label_2025-11-12_1 --method MSTreeV2 --missing 0 --n_proc 5 -thr 10 -d 1.0 --site-inclusion 0.0 -pct_thr none --loci-called 0.0 --missing-code 0 -l none 
+
+start: 2025-11-12 15:21:25.957305
+Cleaning the profile matrix using a threshold of >0.0 alleles/positions called...
+	From the 3 samples, 3 were kept in the profile matrix.
+Getting the pairwise distance matrix with cgmlst-dists (if your profile matrix is too big, this will be done in chunks of 2000 alleles/positions)...
+Running GrapeTree...
+/usr/local/bin/python3 /app/ReporTree/scripts/GrapeTree/grapetree.py -p /data/clusters/staphylococcus_aureus/test_label_2025-11-12_1_flt_samples_matrix.tsv -m MSTreeV2 -o /data/clusters/staphylococcus_aureus/test_label_2025-11-12_1 --missing 0 --n_proc 5
+
+Something went wrong while running GrapeTree :-( Please check your input matrix and your filtering options... 

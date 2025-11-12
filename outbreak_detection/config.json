@@ -1,0 +1,37 @@
+{
+  "reportree_threshold": 10,
+  "fast_threshold": 10,
+  "smtp": {
+    "enabled": false,
+    "host": "",
+    "port": 587,
+    "user": "",
+    "alert_to": ""
+  },
+  "organisms": {
+    "staphylococcus_aureus": {
+      "reportree_threshold": 10,
+      "fast_threshold": 8,
+      "priority": "high"
+    },
+    "enterococcus_faecium": {
+      "reportree_threshold": 15,
+      "fast_threshold": 12,
+      "priority": "medium"
+    },
+    "escherichia_coli": {
+      "reportree_threshold": 20,
+      "fast_threshold": 15,
+      "priority": "medium"
+    }
+  },
+  "alerting": {
+    "min_cluster_size": 3,
+    "time_window_days": 30,
+    "geographic_clustering": true
+  },
+  "docker": {
+    "reportree_image": "insapathogenomics/reportree",
+    "timeout_minutes": 30
+  }
+}

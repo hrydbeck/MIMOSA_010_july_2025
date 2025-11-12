@@ -1,0 +1,15 @@
+# MIMOSA Outbreak Detection Requirements
+numpy>=1.21.0
+scipy>=1.7.0
+
+# For R integration (if using rpy2 in future)
+# rpy2>=3.4.0
+
+# For email notifications
+# email-validator>=1.1.0
+
+# For enhanced JSON handling
+# jsonschema>=3.2.0
+
+# For logging enhancements
+# structlog>=21.0.0
