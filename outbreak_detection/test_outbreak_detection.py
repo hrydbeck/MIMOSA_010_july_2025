@@ -122,14 +122,36 @@ def check_output_files(base_dir: Path) -> None:
                 files = list(subdir.glob("**/*"))
                 print(f"   {subdir.name}: {len(files)} files")
     
-    # Check alerts directory
-    alerts_dir = outbreak_dir / "fast_profiles" / "alerts"
-    if alerts_dir.exists():
-        print(f"📁 Alerts directory: {alerts_dir}")
-        files = list(alerts_dir.glob("*"))
-        print(f"   {len(files)} alert files")
-        for f in files:
-            print(f"     - {f.name}")
+    # Check new alert directories
+    alerts_base_dir = base_dir / "alerts"
+    if alerts_base_dir.exists():
+        print(f"📁 Alerts base directory: {alerts_base_dir}")
+        
+        # Check ReporTree alerts
+        reportree_alerts_dir = alerts_base_dir / "reportree"
+        if reportree_alerts_dir.exists():
+            files = list(reportree_alerts_dir.glob("*"))
+            print(f"   ReporTree alerts: {len(files)} files")
+            for f in files[:3]:  # Show first 3 files
+                print(f"     - {f.name}")
+        
+        # Check Fast alerts
+        fast_alerts_dir = alerts_base_dir / "fast"
+        if fast_alerts_dir.exists():
+            files = list(fast_alerts_dir.glob("*"))
+            print(f"   Fast alerts: {len(files)} files")
+            for f in files[:3]:  # Show first 3 files
+                print(f"     - {f.name}")
+    
+    # Check old alerts directory (for backward compatibility)
+    old_alerts_dir = outbreak_dir / "fast_profiles" / "alerts"
+    if old_alerts_dir.exists():
+        files = list(old_alerts_dir.glob("*"))
+        if files:
+            print(f"📁 Legacy alerts directory: {old_alerts_dir}")
+            print(f"   {len(files)} files (these should migrate to ./alerts/)")
+            for f in files[:3]:
+                print(f"     - {f.name}")
     
     # Check reference directory
     ref_dir = outbreak_dir / "fast_profiles" / "ref"

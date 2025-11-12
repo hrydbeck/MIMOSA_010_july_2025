@@ -1,0 +1,2 @@
+# This file ensures the alerts/fast directory structure is preserved in git
+# Actual fast profiles alert files are ignored via .gitignore

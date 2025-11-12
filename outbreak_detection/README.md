@@ -1,6 +1,6 @@
 # MIMOSA Outbreak Detection System
 
-This system provides automated outbreak detection functionality for MIMOSA by transferring and adapting logic from the smittvarnings_app. It processes Jasen JSON files through R scripts and runs ReporTree and fast_profiles analyses in parallel to generate alerts.
+This system provides automated outbreak detection functionality for MIMOSA. It processes Jasen JSON files through R scripts and runs ReporTree and fast_profiles analyses in parallel to generate alerts.
 
 ## Overview
 
@@ -14,22 +14,25 @@ The outbreak detection system consists of several components:
 ## Directory Structure
 
 ```
-outbreak_detection/
-├── config.json                    # Configuration file
-├── requirements.txt               # Python dependencies
-├── outbreak_detector.py          # Main orchestration script
-├── reportree_processor.py        # ReporTree analysis handler
-├── test_outbreak_detection.py    # Test script
-├── fast_profiles/                 # Fast profile comparison system
-│   ├── alerts/                   # Generated alerts
-│   ├── ref/                      # Reference profile databases
-│   ├── compare_new_to_ref.py     # Profile comparison
-│   ├── convert_profiles_to_npy.py # Convert TSV to numpy
-│   ├── append_profiles_to_npy.py # Update reference
-│   └── run_compare_and_alert.py  # Alert generation
-└── intermediate_files/            # Processing intermediate files
-    ├── profiles_for_reportree/   # R script outputs
-    └── clusters/                 # ReporTree outputs
+MIMOSA_010_july_2025/
+├── alerts/                        # Timestamped alert outputs
+│   ├── reportree/                # ReporTree analysis alerts
+│   └── fast/                     # Fast profiles alerts
+└── outbreak_detection/
+    ├── config.json               # Configuration file
+    ├── requirements.txt          # Python dependencies
+    ├── outbreak_detector.py     # Main orchestration script
+    ├── reportree_processor.py   # ReporTree analysis handler
+    ├── test_outbreak_detection.py # Test script
+    ├── fast_profiles/            # Fast profile comparison system
+    │   ├── ref/                  # Reference profile databases
+    │   ├── compare_new_to_ref.py # Profile comparison
+    │   ├── convert_profiles_to_npy.py # Convert TSV to numpy
+    │   ├── append_profiles_to_npy.py # Update reference
+    │   └── run_compare_and_alert.py # Alert generation
+    └── intermediate_files/       # Processing intermediate files
+        ├── profiles_for_reportree/ # R script outputs
+        └── clusters/             # ReporTree outputs
 ```
 
 ## Prerequisites
@@ -158,9 +161,15 @@ This will:
 
 ### Alerts
 
-- `fast_profiles/alerts/matches_<organism>_<timestamp>.tsv`
-- `fast_profiles/alerts/alert_<organism>_<timestamp>.json`
-- `fast_profiles/alerts/outbreak_detection_summary_<timestamp>.json`
+**ReporTree Alerts** (in `./alerts/reportree/`):
+
+- `reportree_<organism>_<timestamp>.json` - ReporTree analysis results and cluster information
+
+**Fast Profiles Alerts** (in `./alerts/fast/`):
+
+- `matches_<organism>_<timestamp>.tsv` - TSV format matches below threshold
+- `alert_<organism>_<timestamp>.json` - JSON format alerts with detailed metadata
+- `outbreak_detection_summary_<timestamp>.json` - Summary of complete analysis run
 
 ### Reference Databases
 
@@ -211,8 +220,8 @@ The outbreak detection system generates many intermediate and output files that 
 
 ### Ignored Files (via .gitignore)
 
+- `alerts/` - All timestamped alert outputs (ReporTree and fast profiles)
 - `outbreak_detection/intermediate_files/` - R script outputs and ReporTree results
-- `outbreak_detection/fast_profiles/alerts/` - Generated alert files
 - `outbreak_detection/fast_profiles/ref/` - Reference databases (.npy, .txt files)
 - `outbreak_detection/fast_profiles/backup/` - Backup files
 - `test_outbreak_data/` - Test data directories

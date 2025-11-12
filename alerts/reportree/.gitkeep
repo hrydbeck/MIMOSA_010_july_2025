@@ -1,0 +1,2 @@
+# This file ensures the alerts/reportree directory structure is preserved in git
+# Actual ReporTree alert files are ignored via .gitignore

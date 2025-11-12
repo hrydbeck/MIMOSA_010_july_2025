@@ -16,6 +16,9 @@ outbreak_detection/fast_profiles/alerts/
 outbreak_detection/fast_profiles/ref/
 outbreak_detection/fast_profiles/backup/
 
+# Alert directories
+alerts/
+
 # Test data directories
 test_outbreak_data/
 **/test_data/

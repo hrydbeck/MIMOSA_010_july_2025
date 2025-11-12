@@ -42,11 +42,16 @@ class OutbreakDetector:
         self.profiles_dir = self.outbreak_dir / "intermediate_files" / "profiles_for_reportree"
         self.clusters_dir = self.outbreak_dir / "intermediate_files" / "clusters"
         self.fast_profiles_dir = self.outbreak_dir / "fast_profiles"
-        self.alerts_dir = self.fast_profiles_dir / "alerts"
         self.ref_dir = self.fast_profiles_dir / "ref"
         
+        # Alert directories as requested
+        self.alerts_base_dir = self.base_dir / "alerts"
+        self.reportree_alerts_dir = self.alerts_base_dir / "reportree"
+        self.fast_alerts_dir = self.alerts_base_dir / "fast"
+        
         # Create necessary directories
-        for directory in [self.profiles_dir, self.clusters_dir, self.alerts_dir, self.ref_dir]:
+        for directory in [self.profiles_dir, self.clusters_dir, self.ref_dir, 
+                         self.reportree_alerts_dir, self.fast_alerts_dir]:
             directory.mkdir(parents=True, exist_ok=True)
         
         # Scripts paths
@@ -162,6 +167,9 @@ class OutbreakDetector:
                 logger.info(f"✅ ReporTree analysis completed for {organism}")
                 if result.stdout:
                     logger.info(f"ReporTree output: {result.stdout}")
+                
+                # Generate ReporTree alert after successful analysis
+                self._generate_reportree_alert(organism, profile_file, metadata_file)
                 return True
             else:
                 logger.error(f"❌ ReporTree analysis failed for {organism}: {result.stderr}")
@@ -190,7 +198,7 @@ class OutbreakDetector:
                 "--ref-dir", str(organism_ref_dir),
                 "--new", profile_file,
                 "--threshold", str(self.config.get("fast_threshold", 10)),
-                "--out-dir", str(self.alerts_dir),
+                "--out-dir", str(self.fast_alerts_dir),
                 "--organism", organism
             ]
             
@@ -243,6 +251,69 @@ class OutbreakDetector:
             logger.info(f"✅ Initial reference created for {organism}")
         else:
             logger.error(f"❌ Failed to create initial reference for {organism}: {result.stderr}")
+    
+    def _generate_reportree_alert(self, organism: str, profile_file: str, metadata_file: str) -> None:
+        """Generate timestamped ReporTree alert after successful analysis."""
+        try:
+            timestamp = datetime.now().strftime("%Y%m%dT%H%M%SZ")
+            
+            # Look for cluster analysis results
+            organism_cluster_dir = self.clusters_dir / organism
+            if not organism_cluster_dir.exists():
+                logger.warning(f"No cluster directory found for {organism}")
+                return
+            
+            # Find latest partition files
+            partition_files = list(organism_cluster_dir.glob("*/*_partitions.tsv"))
+            distance_files = list(organism_cluster_dir.glob("*/*_dist_hamming.tsv"))
+            
+            if not partition_files:
+                logger.warning(f"No partition files found for ReporTree alert generation for {organism}")
+                return
+            
+            # Sort by modification time (most recent first)
+            partition_files.sort(key=lambda x: x.stat().st_mtime, reverse=True)
+            latest_partition = partition_files[0]
+            
+            # Create alert data
+            alert_data = {
+                "timestamp": datetime.utcnow().isoformat() + "Z",
+                "alert_type": "reportree_analysis",
+                "source": "reportree",
+                "organism": organism,
+                "threshold": self.config.get("reportree_threshold", 10),
+                "profile_file": str(Path(profile_file).name),
+                "metadata_file": str(Path(metadata_file).name),
+                "partition_file": str(latest_partition.name),
+                "cluster_analysis": {
+                    "partition_files_found": len(partition_files),
+                    "distance_files_found": len(distance_files),
+                    "latest_analysis": latest_partition.parent.name
+                }
+            }
+            
+            # Try to parse partition file for cluster information
+            try:
+                with open(latest_partition, 'r') as f:
+                    lines = f.readlines()
+                    if len(lines) > 1:  # Has header + data
+                        alert_data["cluster_analysis"]["sample_count"] = len(lines) - 1
+                        alert_data["cluster_analysis"]["partition_data_available"] = True
+            except Exception as e:
+                logger.warning(f"Could not parse partition file {latest_partition}: {e}")
+                alert_data["cluster_analysis"]["partition_data_available"] = False
+            
+            # Save ReporTree alert
+            alert_filename = f"reportree_{organism}_{timestamp}.json"
+            alert_file = self.reportree_alerts_dir / alert_filename
+            
+            with open(alert_file, 'w') as f:
+                json.dump(alert_data, f, indent=2)
+            
+            logger.info(f"✅ ReporTree alert generated: {alert_file}")
+            
+        except Exception as e:
+            logger.error(f"❌ Failed to generate ReporTree alert for {organism}: {e}")
     
     def run_parallel_analysis(self, processed_files: List[Tuple[str, str, str]]) -> Dict[str, Dict[str, bool]]:
         """Run ReporTree and fast_profiles analyses in parallel."""
@@ -298,13 +369,16 @@ class OutbreakDetector:
             "results": results
         }
         
-        # Save summary report
-        report_file = self.alerts_dir / f"outbreak_detection_summary_{datetime.now().strftime('%Y%m%dT%H%M%S')}.json"
+        # Save summary report to fast alerts directory
+        report_file = self.fast_alerts_dir / f"outbreak_detection_summary_{datetime.now().strftime('%Y%m%dT%H%M%S')}.json"
         with open(report_file, 'w') as f:
             json.dump(summary, f, indent=2)
         
         logger.info(f"📋 Summary report saved to {report_file}")
         logger.info(f"🎯 Results: {successful_reportree}/{total_organisms} ReporTree, {successful_fast_profiles}/{total_organisms} fast_profiles")
+        logger.info(f"📁 Alert directories:")
+        logger.info(f"   - ReporTree alerts: {self.reportree_alerts_dir}")
+        logger.info(f"   - Fast profiles alerts: {self.fast_alerts_dir}")
 
 
 def main():
