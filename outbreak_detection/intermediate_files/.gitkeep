@@ -1,0 +1,2 @@
+# This file ensures the intermediate_files directory structure is preserved in git
+# Actual intermediate files are ignored via .gitignore

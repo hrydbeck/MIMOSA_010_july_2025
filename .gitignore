@@ -9,3 +9,41 @@ frontend/node_modules
 frontend/.next
 frontend/src/config.json
 frontend/package-lock.json
+
+# Outbreak detection intermediate files and outputs
+outbreak_detection/intermediate_files/
+outbreak_detection/fast_profiles/alerts/
+outbreak_detection/fast_profiles/ref/
+outbreak_detection/fast_profiles/backup/
+
+# Test data directories
+test_outbreak_data/
+**/test_data/
+**/test_output/
+
+# Temporary and cache files
+*.tmp
+*.temp
+*.cache
+**/.pytest_cache/
+**/tmp_*/
+
+# Log files
+*.log
+**/*.log
+
+# Backup files
+*.bak
+*.backup
+**/*.bak
+
+# Data files that shouldn't be versioned
+**/*.npy
+**/*.tsv.bak
+**/profiles_*.tsv
+**/metadata_*.tsv
+
+# R temporary files
+.Rhistory
+.RData
+.Rproj.user

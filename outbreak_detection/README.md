@@ -205,6 +205,31 @@ Use `--verbose` flag for detailed logging. Logs include:
 - Parallel task completion
 - Alert generation details
 
+## Version Control and File Management
+
+The outbreak detection system generates many intermediate and output files that should not be tracked in version control:
+
+### Ignored Files (via .gitignore)
+
+- `outbreak_detection/intermediate_files/` - R script outputs and ReporTree results
+- `outbreak_detection/fast_profiles/alerts/` - Generated alert files
+- `outbreak_detection/fast_profiles/ref/` - Reference databases (.npy, .txt files)
+- `outbreak_detection/fast_profiles/backup/` - Backup files
+- `test_outbreak_data/` - Test data directories
+- `*.log` - Log files
+- `*.npy` - Numpy arrays
+- `*.bak` - Backup files
+
+### Directory Structure Preservation
+
+Essential directories are preserved in git using `.gitkeep` files:
+
+- `intermediate_files/.gitkeep`
+- `fast_profiles/alerts/.gitkeep`
+- `fast_profiles/ref/.gitkeep`
+
+This ensures the directory structure is maintained while excluding generated content.
+
 ## Performance Notes
 
 - ReporTree analysis scales with sample count (O(n²))

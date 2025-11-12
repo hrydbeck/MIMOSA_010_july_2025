@@ -1,4 +1,0 @@
-sample	Country	Region	Source	Date	Hospital	Department	Age_group	Note
-sample_003	Sweden	Region Västernorrland	screening	2025-08-29	Hospital_7	Oncology	65+	MIMOSA_outbreak_detection_1
-sample_001	Sweden	Region Halland	clinical	2025-09-29	Hospital_4	Emergency	0-18	MIMOSA_outbreak_detection_2
-sample_002	Sweden	Region Blekinge	clinical	2025-09-27	Hospital_5	Medicine	19-65	MIMOSA_outbreak_detection_3

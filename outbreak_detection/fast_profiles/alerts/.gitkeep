@@ -1,0 +1,2 @@
+# This file ensures the alerts directory structure is preserved in git
+# Actual alert files are ignored via .gitignore
