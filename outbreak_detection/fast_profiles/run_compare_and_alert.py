@@ -84,6 +84,159 @@ def save_alert_json(matches: List[str], alert_file: str, metadata: Dict) -> None
     print(f"✅ Alert data saved to {alert_file}")
 
 
+def save_alert_markdown(matches: List[str], markdown_file: str, metadata: Dict, args) -> None:
+    """Generate human-readable markdown summary for fast profiles alert."""
+    try:
+        organism = metadata.get("organism", "Unknown")
+        threshold = metadata.get("threshold", 10)
+        timestamp = datetime.datetime.utcnow().strftime("%Y-%m-%d %H:%M:%S UTC")
+        
+        markdown_content = f"""# ⚡ Fast Profiles Outbreak Alert
+
+## Alert Summary
+- **🕐 Timestamp:** {timestamp}
+- **🦠 Organism:** `{organism}`
+- **📏 Distance Threshold:** ≤{threshold} allelic differences
+- **🎯 Matches Found:** {len(matches)} close genetic matches
+- **🚨 Alert Level:** {'🔥 HIGH' if len(matches) >= 5 else '⚠️ MODERATE' if len(matches) >= 2 else '📊 LOW'}
+
+## Why This Alert Was Generated
+
+This fast profiles alert was triggered because **{len(matches)} samples** were found to have genetic similarity **within {threshold} allelic differences** of existing reference samples. This suggests potential:
+
+- 🦠 **Outbreak cluster expansion**
+- 🔗 **Epidemiological links between cases**  
+- 🏥 **Healthcare-associated transmission**
+- 🌍 **Geographic clustering of related strains**
+
+## 📊 Detailed Match Analysis
+
+"""
+        
+        if matches:
+            markdown_content += "| New Sample | Reference Sample | Allelic Differences | Compared Loci | Similarity % |\n"
+            markdown_content += "|------------|------------------|-------------------|---------------|-------------|\n"
+            
+            for i, match in enumerate(matches[:20], 1):  # Show top 20 matches
+                parts = match.strip().split('\t')
+                if len(parts) >= 5:
+                    sample_a = parts[0]
+                    sample_b = parts[1]
+                    diffs = parts[2]
+                    compared = parts[3]
+                    pct_diff = parts[4]
+                    
+                    # Calculate similarity percentage
+                    try:
+                        similarity = 100 - float(pct_diff)
+                        similarity_str = f"{similarity:.1f}%"
+                    except:
+                        similarity_str = "N/A"
+                    
+                    # Add urgency indicators
+                    urgency = ""
+                    try:
+                        diff_count = int(diffs)
+                        if diff_count <= 2:
+                            urgency = " 🔥"
+                        elif diff_count <= 5:
+                            urgency = " ⚠️"
+                    except:
+                        pass
+                    
+                    markdown_content += f"| `{sample_a}`{urgency} | `{sample_b}` | {diffs} | {compared} | {similarity_str} |\n"
+            
+            if len(matches) > 20:
+                markdown_content += f"| ... | ... | *({len(matches)-20} more matches)* | ... | ... |\n"
+        
+        markdown_content += f"""
+
+### 🔍 Match Analysis Summary
+
+"""
+        
+        # Analyze match distribution
+        very_close = sum(1 for match in matches if match.split('\t')[2].isdigit() and int(match.split('\t')[2]) <= 2)
+        close = sum(1 for match in matches if match.split('\t')[2].isdigit() and 3 <= int(match.split('\t')[2]) <= 5)
+        moderate = len(matches) - very_close - close
+        
+        markdown_content += f"""
+- **🔥 Very Close Matches (≤2 differences):** {very_close}
+- **⚠️ Close Matches (3-5 differences):** {close}  
+- **📊 Moderate Matches (6-{threshold} differences):** {moderate}
+
+### 🎯 Risk Assessment
+
+"""
+        
+        if very_close > 0:
+            markdown_content += """
+**🚨 HIGH RISK:** Very close genetic matches detected! This strongly suggests:
+- Recent transmission events
+- Common source outbreak
+- Immediate epidemiological investigation recommended
+"""
+        elif close > 0:
+            markdown_content += """
+**⚠️ MODERATE RISK:** Close genetic matches found. Consider:
+- Enhanced surveillance in affected areas
+- Review of infection control measures
+- Contact tracing if epidemiologically linked
+"""
+        else:
+            markdown_content += """
+**📊 LOW RISK:** Matches within expected background diversity. Monitor for:
+- Temporal clustering
+- Geographic patterns
+- Additional similar samples
+"""
+        
+        markdown_content += f"""
+
+### 📋 Technical Details
+
+- **New Profile File:** `{Path(args.new).name}`
+- **Reference Database:** `{args.ref_dir}`
+- **Analysis Method:** Numpy-optimized allelic comparison
+- **Block Size:** {args.block_size} samples per batch
+
+### 🔬 Next Steps
+
+1. **🔍 Epidemiological Investigation**
+   - Review temporal and geographic distribution of matched samples
+   - Identify potential transmission links
+   - Check for common healthcare exposures
+
+2. **📊 Enhanced Surveillance**  
+   - Monitor for additional similar samples
+   - Alert relevant public health authorities
+   - Consider whole genome sequencing for confirmation
+
+3. **🛡️ Infection Control**
+   - Review infection prevention measures
+   - Consider isolation precautions if healthcare-associated
+   - Implement targeted screening if indicated
+
+4. **🌳 Phylogenetic Analysis**
+   - Cross-reference with ReporTree results for confirmation
+   - Generate detailed phylogenetic trees
+   - Validate findings with independent analysis
+
+---
+*Generated by MIMOSA Fast Profiles Analysis*  
+*Threshold: {threshold} allelic differences | Samples analyzed: {len(matches)} matches*  
+*Analysis completed at {timestamp}*
+"""
+        
+        with open(markdown_file, 'w') as f:
+            f.write(markdown_content)
+        
+        print(f"✅ Markdown alert saved to {markdown_file}")
+        
+    except Exception as e:
+        print(f"❌ Failed to generate markdown alert: {e}")
+
+
 def main() -> int:
     parser = argparse.ArgumentParser(description="Compare profiles and generate outbreak alerts")
     parser.add_argument("--ref-dir", required=True, help="Directory with reference numpy files")
@@ -163,6 +316,10 @@ def main() -> int:
     }
     save_alert_json(matches, json_alert_file, metadata)
     
+    # Generate markdown alert
+    markdown_alert_file = os.path.join(args.out_dir, f"alert{organism_suffix}_{timestamp}.md")
+    save_alert_markdown(matches, markdown_alert_file, metadata, args)
+    
     # Generate summary
     summary = f"🚨 OUTBREAK ALERT: Found {len(matches)} close matches (threshold={args.threshold})"
     if args.organism:
@@ -172,6 +329,7 @@ def main() -> int:
     print(f"📁 Alert files saved:")
     print(f"   - TSV: {tsv_alert_file}")
     print(f"   - JSON: {json_alert_file}")
+    print(f"   - Markdown: {markdown_alert_file}")
     
     # Send notifications
     alert_to = os.environ.get("ALERT_TO")

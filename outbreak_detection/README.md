@@ -164,11 +164,13 @@ This will:
 **ReporTree Alerts** (in `./alerts/reportree/`):
 
 - `reportree_<organism>_<timestamp>.json` - ReporTree analysis results and cluster information
+- `reportree_<organism>_<timestamp>.md` - Human-readable markdown summary with cluster visualization
 
 **Fast Profiles Alerts** (in `./alerts/fast/`):
 
 - `matches_<organism>_<timestamp>.tsv` - TSV format matches below threshold
 - `alert_<organism>_<timestamp>.json` - JSON format alerts with detailed metadata
+- `alert_<organism>_<timestamp>.md` - Human-readable markdown summary with risk assessment
 - `outbreak_detection_summary_<timestamp>.json` - Summary of complete analysis run
 
 ### Reference Databases

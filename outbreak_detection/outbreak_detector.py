@@ -303,17 +303,147 @@ class OutbreakDetector:
                 logger.warning(f"Could not parse partition file {latest_partition}: {e}")
                 alert_data["cluster_analysis"]["partition_data_available"] = False
             
-            # Save ReporTree alert
+            # Save ReporTree alert (JSON)
             alert_filename = f"reportree_{organism}_{timestamp}.json"
             alert_file = self.reportree_alerts_dir / alert_filename
             
             with open(alert_file, 'w') as f:
                 json.dump(alert_data, f, indent=2)
             
-            logger.info(f"✅ ReporTree alert generated: {alert_file}")
+            # Generate companion markdown alert
+            markdown_filename = f"reportree_{organism}_{timestamp}.md"
+            markdown_file = self.reportree_alerts_dir / markdown_filename
+            self._generate_reportree_markdown(alert_data, markdown_file, latest_partition)
+            
+            logger.info(f"✅ ReporTree alerts generated: {alert_file} and {markdown_file}")
             
         except Exception as e:
             logger.error(f"❌ Failed to generate ReporTree alert for {organism}: {e}")
+    
+    def _generate_reportree_markdown(self, alert_data: Dict, markdown_file: Path, partition_file: Path) -> None:
+        """Generate human-readable markdown summary for ReporTree alert."""
+        try:
+            organism = alert_data.get("organism", "Unknown")
+            timestamp = alert_data.get("timestamp", "Unknown")
+            threshold = alert_data.get("threshold", 10)
+            
+            markdown_content = f"""# 🌳 ReporTree Analysis Alert
+
+## Alert Summary
+- **🕐 Timestamp:** {timestamp}
+- **🦠 Organism:** `{organism}`
+- **📏 Distance Threshold:** {threshold}
+- **📊 Analysis Type:** Phylogenetic clustering using MSTreeV2
+
+## Why This Alert Was Generated
+
+This ReporTree alert was triggered because phylogenetic analysis has been completed for **{organism}** samples. The analysis provides insights into potential outbreak clusters by examining genetic relatedness between samples.
+
+## Analysis Results
+
+### 📈 Sample Analysis
+"""
+            
+            cluster_info = alert_data.get("cluster_analysis", {})
+            sample_count = cluster_info.get("sample_count", "Unknown")
+            partition_files = cluster_info.get("partition_files_found", 0)
+            
+            markdown_content += f"""
+- **Total Samples Analyzed:** {sample_count}
+- **Partition Files Generated:** {partition_files}
+- **Analysis Status:** {'✅ Completed Successfully' if cluster_info.get('partition_data_available') else '⚠️ Limited Data Available'}
+
+### 🔍 Cluster Detection
+
+"""
+            
+            # Try to parse partition file for cluster details
+            if partition_file.exists():
+                try:
+                    clusters = self._parse_partition_file(partition_file)
+                    if clusters:
+                        markdown_content += f"**Clusters Identified:** {len(clusters)} distinct clusters\n\n"
+                        markdown_content += "| Cluster ID | Sample Count | Samples |\n"
+                        markdown_content += "|------------|--------------|----------|\n"
+                        
+                        for i, (cluster_id, samples) in enumerate(clusters.items(), 1):
+                            if i <= 10:  # Show first 10 clusters
+                                sample_list = ", ".join(samples[:5])  # First 5 samples
+                                if len(samples) > 5:
+                                    sample_list += f" (+{len(samples)-5} more)"
+                                markdown_content += f"| {cluster_id} | {len(samples)} | {sample_list} |\n"
+                        
+                        if len(clusters) > 10:
+                            markdown_content += f"| ... | ... | *({len(clusters)-10} more clusters)* |\n"
+                    else:
+                        markdown_content += "⚠️ No distinct clusters identified - all samples may be closely related.\n"
+                        
+                except Exception as e:
+                    markdown_content += f"⚠️ Could not parse cluster details: {e}\n"
+            else:
+                markdown_content += "⚠️ Partition file not available for detailed cluster analysis.\n"
+            
+            markdown_content += f"""
+
+### 📋 Technical Details
+
+- **Profile File:** `{alert_data.get('profile_file', 'Unknown')}`
+- **Metadata File:** `{alert_data.get('metadata_file', 'Unknown')}`
+- **Partition File:** `{alert_data.get('partition_file', 'Unknown')}`
+- **Analysis Method:** MSTreeV2 (Minimum Spanning Tree)
+- **Software:** ReporTree via Docker container
+
+### 🎯 Interpretation
+
+**What does this mean?**
+
+1. **Cluster Analysis Complete:** All samples have been analyzed for genetic similarity
+2. **Distance Threshold {threshold}:** Samples differing by ≤{threshold} alleles are considered related
+3. **Phylogenetic Relationships:** The analysis reveals how samples are genetically connected
+
+**Next Steps:**
+
+- 🔍 Review cluster compositions for potential outbreak investigations  
+- 📊 Examine samples within the same cluster for epidemiological links
+- 🌍 Cross-reference with geographic and temporal data
+- ⚡ Check fast profiles alerts for rapid similarity matches
+
+---
+*Generated by MIMOSA Outbreak Detection System*  
+*Analysis completed at {timestamp}*
+"""
+            
+            with open(markdown_file, 'w') as f:
+                f.write(markdown_content)
+                
+        except Exception as e:
+            logger.error(f"❌ Failed to generate ReporTree markdown for {markdown_file}: {e}")
+    
+    def _parse_partition_file(self, partition_file: Path) -> Dict[str, List[str]]:
+        """Parse ReporTree partition file to extract cluster information."""
+        clusters = {}
+        try:
+            with open(partition_file, 'r') as f:
+                lines = f.readlines()
+                
+            if len(lines) <= 1:  # No data beyond header
+                return clusters
+                
+            # Skip header line
+            for line in lines[1:]:
+                parts = line.strip().split('\t')
+                if len(parts) >= 2:
+                    sample_id = parts[0]
+                    cluster_id = parts[1] if parts[1] else "singleton"
+                    
+                    if cluster_id not in clusters:
+                        clusters[cluster_id] = []
+                    clusters[cluster_id].append(sample_id)
+                    
+        except Exception as e:
+            logger.warning(f"Error parsing partition file {partition_file}: {e}")
+            
+        return clusters
     
     def run_parallel_analysis(self, processed_files: List[Tuple[str, str, str]]) -> Dict[str, Dict[str, bool]]:
         """Run ReporTree and fast_profiles analyses in parallel."""
