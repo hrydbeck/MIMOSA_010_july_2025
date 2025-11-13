@@ -9,7 +9,8 @@ The outbreak detection system consists of several components:
 1. **JSON Processing**: R script (`process_jasen_json_outbreak.R`) that extracts cgMLST profiles from Jasen JSON files
 2. **ReporTree Analysis**: Python script (`reportree_processor.py`) that runs phylogenetic analysis using Docker
 3. **Fast Profiles**: Python scripts for rapid profile comparison and alert generation
-4. **Main Orchestrator**: Central coordinator (`outbreak_detector.py`) that manages the entire workflow
+4. **Distance Matrix Generation**: Comprehensive pairwise allelic distance analysis for all samples
+5. **Main Orchestrator**: Central coordinator (`outbreak_detector.py`) that manages the entire workflow
 
 ## Directory Structure
 
@@ -29,10 +30,12 @@ MIMOSA_010_july_2025/
     │   ├── compare_new_to_ref.py # Profile comparison
     │   ├── convert_profiles_to_npy.py # Convert TSV to numpy
     │   ├── append_profiles_to_npy.py # Update reference
-    │   └── run_compare_and_alert.py # Alert generation
+    │   ├── run_compare_and_alert.py # Alert generation
+    │   └── generate_distance_matrix.py # Distance matrix generation
     └── intermediate_files/       # Processing intermediate files
         ├── profiles_for_reportree/ # R script outputs
-        └── clusters/             # ReporTree outputs
+        ├── clusters/             # ReporTree outputs
+        └── distance_matrices/    # Pairwise distance analysis results
 ```
 
 ## Prerequisites
@@ -60,6 +63,45 @@ pip install -r requirements.txt
 
 ```bash
 docker pull insapathogenomics/reportree
+```
+
+## Distance Matrix Generation
+
+The outbreak detection system can generate comprehensive distance matrices showing pairwise allelic differences between all samples. This feature provides:
+
+### **Key Features:**
+
+- **Pairwise Comparison**: All-vs-all sample distance calculation
+- **Multiple Formats**: CSV matrices, numpy arrays, and summary statistics
+- **Threshold Analysis**: Pre-configured threshold reports (0, 5, 10, 15, 20, 25, 50 differences)
+- **Reference Integration**: Combines new samples with historical reference data
+- **Performance Optimized**: Block-based processing for large datasets
+
+### **Output Files:**
+
+- `distance_matrix_<organism>_<timestamp>_distances.csv` - Full distance matrix
+- `distance_matrix_<organism>_<timestamp>_comparable_loci.csv` - Number of comparable loci per pair
+- `distance_matrix_<organism>_<timestamp>_percent_differences.csv` - Percentage differences
+- `distance_matrix_<organism>_<timestamp>_threshold_report.md` - Human-readable analysis
+- `distance_matrix_<organism>_<timestamp>_summary.json` - Analysis metadata
+
+### **Use Cases:**
+
+- **Outbreak Investigation**: Identify closely related samples across different time points
+- **Quality Control**: Validate fast_profiles alerts with comprehensive distance data
+- **Phylogenetic Preparation**: Generate distance data for downstream phylogenetic analysis
+- **Surveillance**: Monitor genomic diversity trends over time
+
+### **Configuration:**
+
+```json
+"distance_matrix": {
+  "enabled": true,
+  "generate_for_fast_profiles": true,
+  "include_reference_data": true,
+  "threshold_analysis": [0, 5, 10, 15, 20, 25, 50],
+  "save_formats": ["csv", "numpy", "summary"]
+}
 ```
 
 ## Configuration

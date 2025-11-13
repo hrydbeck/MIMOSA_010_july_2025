@@ -16,8 +16,11 @@ outbreak_detection/fast_profiles/alerts/
 outbreak_detection/fast_profiles/ref/
 outbreak_detection/fast_profiles/backup/
 
-# Alert directories
-alerts/
+# Alert output directories and intermediate files
+outbreak_detection/alerts/
+outbreak_detection/intermediate_files/
+outbreak_detection/test_comparison/
+outbreak_detection/fast_phylo_test/
 
 # Test data directories
 test_outbreak_data/

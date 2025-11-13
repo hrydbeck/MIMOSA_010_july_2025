@@ -1,2 +1,0 @@
-# This file ensures the ref directory structure is preserved in git
-# Actual reference files (.npy, samples.txt, loci.txt) are ignored via .gitignore

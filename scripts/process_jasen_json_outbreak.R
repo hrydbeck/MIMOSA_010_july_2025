@@ -32,17 +32,18 @@ if (length(files) == 0) {
   quit(status = 0)
 }
 
-# derive output folder from input folder name
-input_folder_name <- basename(dirname(files[1]))
-output_folder <- file.path(results_base, input_folder_name)
-if (!dir.exists(output_folder)) dir.create(output_folder, recursive = TRUE)
-
 date_str <- format(Sys.Date(), "%Y-%m-%d")
-# Derive sub (strip trailing numeric update suffix if present -- watcher passes e.g. s_aureus_1)
-sub_name <- update_label
-if (grepl("^.+_\\d+$", update_label)) {
-  sub_name <- sub("^(.*)_[0-9]+$", "\\1", update_label)
-}
+
+# Extract organism name from update_label (e.g., "saureus_20251112_143022" -> "saureus")
+# The update_label format is: organism_YYYYMMDD_HHMMSS
+organism_name <- sub("_\\d{8}_\\d{6}$", "", update_label)
+
+# Use organism name for sub_name (for backward compatibility)
+sub_name <- organism_name
+
+# Create output folder using organism name
+output_folder <- file.path(results_base, organism_name)
+if (!dir.exists(output_folder)) dir.create(output_folder, recursive = TRUE)
 
 # Determine next sequence number for today for this sub
 existing <- list.files(output_folder, pattern = paste0("^cgmlst\\.profile\\.", sub_name, "_", date_str, "_\\d+$"))

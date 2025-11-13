@@ -242,7 +242,7 @@ def main() -> int:
     parser.add_argument("--ref-dir", required=True, help="Directory with reference numpy files")
     parser.add_argument("--new", required=True, help="TSV file with new profiles")
     parser.add_argument("--threshold", type=int, default=10, help="Distance threshold for alerts")
-    parser.add_argument("--out-dir", default="outbreak_detection/fast_profiles/alerts", 
+    parser.add_argument("--out-dir", default="outbreak_detection/alerts/fast_profiles", 
                        help="Output directory for alerts")
     parser.add_argument("--block-size", type=int, default=10000, help="Block size for comparison")
     parser.add_argument("--organism", help="Organism type for metadata")

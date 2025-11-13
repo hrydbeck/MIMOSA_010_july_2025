@@ -11,17 +11,17 @@
   "organisms": {
     "staphylococcus_aureus": {
       "reportree_threshold": 10,
-      "fast_threshold": 8,
+      "fast_threshold": 10,
       "priority": "high"
     },
     "enterococcus_faecium": {
-      "reportree_threshold": 15,
-      "fast_threshold": 12,
+      "reportree_threshold": 10,
+      "fast_threshold": 10,
       "priority": "medium"
     },
     "escherichia_coli": {
-      "reportree_threshold": 20,
-      "fast_threshold": 15,
+      "reportree_threshold": 10,
+      "fast_threshold": 10,
       "priority": "medium"
     }
   },
@@ -30,8 +30,27 @@
     "time_window_days": 30,
     "geographic_clustering": true
   },
+  "distance_matrix": {
+    "enabled": true,
+    "generate_for_fast_profiles": true,
+    "include_reference_data": false,
+    "threshold_analysis": [0, 5, 10, 15, 20, 25, 50],
+    "save_formats": ["csv", "numpy", "summary"],
+    "_comment": "Generate comprehensive distance matrices showing pairwise allelic differences between all samples. Set include_reference_data=false to avoid duplication during initial analysis."
+  },
+  "file_copying": {
+    "enabled": false,
+    "copy_intermediate_files": true,
+    "copy_alerts": true,
+    "intermediate_files_destination": "/mnt/produktion/Klinisk_Mikrobiologi/MIMOSA/out",
+    "alerts_destination": "/mnt/produktion/Klinisk_Mikrobiologi/MIMOSA/out/alerts",
+    "_comment": "Set enabled=true to copy files. Paths must be absolute and writable. Files will be copied to subdirectories within these paths."
+  },
   "docker": {
     "reportree_image": "insapathogenomics/reportree",
+    "reportree_version": "v2.5.4",
+    "_comment_version": "Using v2.5.4 as preferred by original MIMOSA developers. Both v2.5.4 and 'latest' produce the core files needed for outbreak detection (partitions, trees, distance matrices).",
+    "_alternative_version": "latest",
     "timeout_minutes": 30
   }
 }
