@@ -50,7 +50,7 @@ class OutbreakDetector:
         self.ref_dir = self.fast_profiles_dir / "ref"
         
         # Alert directories as requested
-        self.alerts_base_dir = self.outbreak_detection_dir / "alerts"
+        self.alerts_base_dir = self.outbreak_dir / "alerts"
         self.reportree_alerts_dir = self.alerts_base_dir / "reportree"
         self.fast_alerts_dir = self.alerts_base_dir / "fast_profiles"
         
